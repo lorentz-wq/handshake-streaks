@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tracker – Handshake concept</title>
+<style>
+  :root{--ink:#111827;--bg:#fff;--muted:#6b7280;--line:#e5e7eb;--soft:#f6f6f7;--lime:#d7f55b;--green:#16a34a;--gold:#f59e0b}
+  *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex;min-height:100vh}
+  button{font:inherit;cursor:pointer;color:inherit}
+  /* sidebar */
+  aside.nav{width:240px;border-right:1px solid var(--line);padding:16px 10px;flex:none;position:sticky;top:0;height:100vh;overflow:auto}
+  .logo{width:34px;height:34px;border-radius:8px;background:var(--lime);display:grid;place-items:center;font-weight:900;font-style:italic;margin:0 8px 18px}
+  .nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:15px}
+  .nav a.on{background:#eceef0}.nav hr{border:0;border-top:1px solid var(--line);margin:12px 8px}
+  .nav i{font-style:normal;width:20px;text-align:center}.badge{background:#b42330;color:#fff;border-radius:12px;font-size:12px;padding:2px 8px;font-weight:700}
+  .setup{background:#0f1f2e;color:#fff;border-radius:12px;padding:14px;margin:18px 4px 0;font-weight:600}
+  /* main */
+  main{flex:1;min-width:0}
+  .tabs{display:flex;align-items:center;gap:28px;padding:0 32px;border-bottom:1px solid var(--line);height:58px}
+  .tabs a{color:var(--muted);text-decoration:none;padding:18px 0;font-size:16px;border-bottom:3px solid transparent;margin-bottom:-1px}.tabs a.on{color:var(--ink);border-color:var(--ink)}
+  .tabs .sp{flex:1}.pts{background:var(--soft);border-radius:20px;padding:6px 14px;font-weight:700;font-size:14px}
+  .avatar{width:36px;height:36px;border-radius:50%;background:#9ca3af;display:grid;place-items:center;color:#fff;font-weight:700}
+  .content{padding:28px 32px 60px;max-width:1200px}
+  .titlerow{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+  h1{margin:0;font-size:36px;letter-spacing:-.5px}.total{font-size:18px;margin-top:6px}
+  .muted{color:var(--muted)}
+  /* game */
+  .game{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:16px;margin:22px 0 6px}
+  .gc{border:1px solid var(--line);border-radius:14px;padding:16px}.gc h2{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+  .streak{display:flex;align-items:center;gap:12px}.streak .f{font-size:38px}.streak b{font-size:34px;line-height:1}
+  .week{display:flex;gap:6px;margin:12px 0}.dot{width:24px;height:24px;border-radius:50%;background:var(--line);display:grid;place-items:center;color:#fff;font-size:12px}.dot.on{background:var(--gold)}
+  .btn{background:var(--ink);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:600;font-size:15px}.btn:disabled{background:#d1d5db;color:#6b7280;cursor:default}
+  .btn.w{width:100%}
+  .quest{padding:7px 0;font-size:14px}.quest .r{display:flex;justify-content:space-between}.quest.done b{color:var(--green)}.xp{color:var(--green);font-weight:700}
+  .prog{height:6px;background:var(--line);border-radius:3px;margin-top:5px;overflow:hidden}.prog i{display:block;height:100%;background:var(--green);transition:width .3s}
+  .row{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:8px;font-size:14px}.row.me{background:#f0f9c8;font-weight:700}
+  .rank{width:16px;color:var(--muted);font-weight:700}.av{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700}.row .n{flex:1}
+  .tier{background:#fef3c7;color:#92400e;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:700}
+  .nudge{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:1px 8px;font-size:13px}.nudge:disabled{opacity:.5}
+  /* controls */
+  .controls{display:flex;gap:12px;margin:26px 0 18px}
+  .search{flex:0 0 400px;border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:16px;color:var(--ink);background:#fff}
+  .filters{border:1px solid var(--line);border-radius:10px;padding:0 18px;background:#fff;font-weight:600}
+  .status-tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:16px;width:max-content;max-width:100%}
+  .status-tabs button{border:0;background:none;padding:12px 14px;font-size:17px;color:var(--muted);border-bottom:3px solid transparent}.status-tabs button.on{color:var(--ink);border-color:var(--ink);font-weight:600}
+  table{width:100%;border-collapse:collapse}th{background:var(--soft);text-align:left;padding:14px 14px;font-size:15px}td{padding:14px;border-bottom:1px solid var(--line);font-size:16px}
+  .co{display:flex;align-items:center;gap:10px}.clogo{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-weight:800;color:#fff;font-size:14px}
+  .pill{padding:4px 12px;border-radius:14px;font-size:14px}
+  .s-saved{background:#c9f2fb}.s-applied{background:#dbe7ff}.s-interview{background:#fdeeb8}.s-hired{background:#cdf3d4}
+  .act{display:flex;gap:8px;justify-content:flex-end;align-items:center}.act .btn{padding:10px 16px;white-space:nowrap}.act .xp{font-size:13px}
+  tr.pop{animation:pop .6s}@keyframes pop{0%{background:#fef3c7}100%{background:transparent}}
+  .empty{padding:30px;text-align:center;color:var(--muted)}
+  .link{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:13px;margin-top:20px}
+  #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#111827;color:#fff;padding:12px 20px;border-radius:10px;transition:.3s;opacity:0;z-index:9}
+  #toast.show{transform:translateX(-50%);opacity:1}
+  @media(max-width:1100px){.game{grid-template-columns:1fr}.search{flex:1}}
+  @media(max-width:800px){aside.nav{display:none}}
+</style>
+</head>
+<body>
+<aside class="nav">
+  <div class="logo">H</div>
+  <a href="#"><i>◎</i>Home</a><a class="on" href="#"><i>▤</i>Jobs</a><a href="#"><i>🎓</i>Career center</a><a href="#"><i>✦</i>Jobs toolkit</a>
+  <hr>
+  <a href="#"><i>✉</i>Inbox <span class="badge">51</span></a><a href="#"><i>▣</i>Events</a><a href="#"><i>☺</i>People</a><a href="#"><i>▥</i>Employers</a><a href="#"><i>▭</i>Feed</a>
+  <hr>
+  <a href="#"><i>✎</i>AI Skills Studio</a><a href="#"><i>🚀</i>Showcase</a>
+  <div class="setup">Finish setup ›</div>
+</aside>
+
+<main>
+  <div class="tabs"><a href="#">Jobs</a><a href="#">Search</a><a class="on" href="#">Saved</a><span class="sp"></span><span class="pts" id="navstats"></span><span class="avatar">A</span></div>
+  <div class="content">
+    <div class="titlerow"><div><h1>Tracker</h1><div class="total" id="total"></div></div></div>
+
+    <div class="game">
+      <div class="gc"><h2>Daily streak <span class="muted" style="font-weight:400;font-size:13px">this week</span></h2>
+        <div class="streak"><span class="f">🔥</span><div><b id="streak"></b><div class="muted">days in a row</div></div></div>
+        <div class="week" id="week"></div><button class="btn w" id="checkin"></button></div>
+      <div class="gc"><h2>Today's quests</h2><div id="quests"></div></div>
+      <div class="gc"><h2>Gold League <span class="tier">Top 3 move up</span></h2><div id="league"></div></div>
+    </div>
+
+    <div class="controls"><div class="search muted">Search</div><button class="filters">⚙ Filters</button></div>
+    <div class="status-tabs" id="tabs"></div>
+    <table><thead><tr><th>Company</th><th>Role</th><th>Date saved</th><th>Location</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+    <button class="link" id="reset">Reset demo data</button>
+  </div>
+</main>
+<div id="toast"></div>
+
+<script>
+const KEY='hs-tracker-league-v3';
+const LABEL={saved:'Saved',applied:'Applied',interview:'Interviewing',hired:'Hired'};
+const NEXT={saved:['applied','Apply',50],applied:['interview','Got interview',100],interview:['hired','Got offer',200]};
+const FRIENDS=[['Priya S.',210,'#7c3aed'],['Marcus T.',160,'#0f9d8a'],['Jess L.',130,'#e8590c'],['Dani R.',90,'#c2255c'],['Sam K.',40,'#2b8a3e']];
+const COLORS=['#7c3aed','#0f9d8a','#e8590c','#c2255c','#2b8a3e','#2563eb'];
+const DEF=()=>({streak:3,checked:false,pts:60,week:[1,1,1,0,0,0,0],nudged:[],apply:0,advance:0,bonus:[],tab:'all',
+  jobs:[['Software Engineer Intern','Lumen Labs','San Francisco, CA','saved'],['Product Design Intern','Fieldnote','New York, NY','saved'],['Data Analyst Intern','Brightpath Health','Remote','saved'],['Marketing Intern','Oak & Ember','Austin, TX','applied'],['UX Research Intern','Kindred Apps','Seattle, WA','applied'],['Operations Intern','Harbor Supply Co.','Chicago, IL','interview'],['Frontend Intern','Pinecone Pay','Remote','saved']].map((j,i)=>({id:i,t:j[0],c:j[1],l:j[2],s:j[3],d:'12/'+(22-i)+'/26'}))});
+let S=Object.assign(DEF(),JSON.parse(localStorage.getItem(KEY)||'{}')),popId=null;
+const QUESTS=[['apply','Apply to 1 internship',()=>S.apply,1,20],['advance','Move an application forward',()=>S.advance,1,20],['three','Apply to 3 internships',()=>S.apply,3,50]];
+const $=id=>document.getElementById(id);
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
+function save(){localStorage.setItem(KEY,JSON.stringify(S));render()}
+function advance(id){
+  const j=S.jobs.find(x=>x.id===id),n=NEXT[j.s];if(!n)return;
+  if(j.s==='saved')S.apply++;S.advance++;j.s=n[0];S.pts+=n[2];popId=id;
+  let msg=`${n[1]==='Apply'?'Applied to '+j.c:j.c+': '+LABEL[j.s]} +${n[2]} pts`;
+  QUESTS.forEach(q=>{if(!S.bonus.includes(q[0])&&q[2]()>=q[3]){S.bonus.push(q[0]);S.pts+=q[4];msg+=` · Quest done +${q[4]}`}});
+  toast(msg);save();
+}
+function render(){
+  $('navstats').textContent='🔥 '+S.streak+'  ·  ⭐ '+S.pts;$('streak').textContent=S.streak;
+  const ck=$('checkin');ck.disabled=S.checked;ck.textContent=S.checked?'Checked in ✓':'Open Handshake today +10';
+  $('week').innerHTML=S.week.map(d=>`<span class="dot ${d?'on':''}">${d?'✓':''}</span>`).join('');
+  $('quests').innerHTML=`<div class="quest ${S.checked?'done':''}"><div class="r"><b>${S.checked?'✓ ':''}Open Handshake</b><span class="xp">+10</span></div></div>`+
+    QUESTS.map(q=>{const v=Math.min(q[2](),q[3]),d=v>=q[3];return `<div class="quest ${d?'done':''}"><div class="r"><b>${d?'✓ ':''}${q[1]}</b><span class="xp">+${q[4]}</span></div><div class="prog"><i style="width:${v/q[3]*100}%"></i></div></div>`}).join('');
+  const b=FRIENDS.map(f=>({n:f[0],p:f[1],c:f[2]})).concat([{n:'You',p:S.pts,c:'#111827',me:1}]).sort((a,b)=>b.p-a.p);
+  $('league').innerHTML=b.map((x,i)=>`<div class="row ${x.me?'me':''}"><span class="rank">${i+1}</span><span class="av" style="background:${x.c}">${x.n[0]}</span><span class="n">${x.n}</span><span class="muted">${x.p}</span>${!x.me&&i>=3?`<button class="nudge" data-n="${x.n}" ${S.nudged.includes(x.n)?'disabled':''} title="Remind to apply">${S.nudged.includes(x.n)?'✓':'👋'}</button>`:''}</div>`).join('');
+  $('total').textContent=S.jobs.length+' total';
+  const tabs=[['all','All'],['saved','Saved'],['applied','Applied'],['interview','Interviewing'],['hired','Hired'],['declined','Declined']];
+  $('tabs').innerHTML=tabs.map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-tab="${k}">${l}</button>`).join('');
+  const js=S.jobs.filter(j=>S.tab==='all'||j.s===S.tab);
+  $('rows').innerHTML=js.length?js.map(j=>{const n=NEXT[j.s];
+    return `<tr class="${j.id===popId?'pop':''}"><td><div class="co"><span class="clogo" style="background:${COLORS[j.id%6]}">${j.c[0]}</span>${j.c}</div></td><td>${j.t}</td><td>${j.d}</td><td>${j.l}</td><td><span class="pill s-${j.s}">${LABEL[j.s]}</span></td>
+    <td><div class="act">${n?`<span class="xp">+${n[2]}</span><button class="btn" data-adv="${j.id}">${n[1]}</button>`:'<span>🎉</span>'}</div></td></tr>`}).join(''):`<tr><td colspan="6" class="empty">Nothing here yet.</td></tr>`;
+  popId=null;
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(t.id==='checkin'&&!S.checked){S.checked=true;S.streak++;S.week[3]=1;S.pts+=10;toast('Streak: '+S.streak+' days! +10 pts');save()}
+  if(d.adv!==undefined)advance(+d.adv);
+  if(d.tab){S.tab=d.tab;save()}
+  if(d.n){S.nudged.push(d.n);toast(`Reminder sent to ${d.n} to apply (demo)`);save()}
+  if(t.id==='reset'){S=DEF();save()}
+});
+render();
+</script>
+</body>
+</html>
