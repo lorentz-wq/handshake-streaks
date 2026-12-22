@@ -7,6 +7,21 @@ A prototype of a game layer built into Handshake's **Tracker** page. It's a conc
 ## The problem
 Applying to internships is lonely, and it's easy to put off. Students open Handshake when they're already motivated and forget about it otherwise. The tracker records what you did, but it gives you no reason to keep going.
 
+## Problems I weighed before choosing
+I used Handshake like a student and compared several ideas before picking one:
+
+| Idea | Why I didn't pick it |
+|---|---|
+| Application tracker | Handshake already has one. |
+| Smarter job search filters | Handshake already has search and filters. |
+| Interview prep hub | Handshake already has Career Center resources for this. |
+| Recruiter message sorting (real opportunities vs. mass blasts) | Interesting, but it needs real message data I can't fake convincingly. |
+| Career fair planner | Useful only a few times a year. |
+| Customizable profile (themes, banners, section order) | I built a working prototype of this first. It's fun, but it doesn't help students get more applications in, so I dropped it. |
+| **Streaks, points and a friends league in the tracker** | **Picked.** The tracker records what you did, but nothing motivates you to keep applying. |
+
+**Why this one won:** most of the other problems are already solved by a feature Handshake has. The gap I found was motivation. Students know they should apply, and they put it off. A game layer on top of the existing tracker adds no new page for them to learn and targets that gap directly.
+
 ## My take
 Streaks, points and a friends league inside the existing tracker page, so students keep applying:
 - **Daily streak:** opening Handshake each day builds a streak.
