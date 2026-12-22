@@ -2,7 +2,7 @@
 
 A prototype of a game layer built into Handshake's **Tracker** page. It's a concept project, not an official Handshake product.
 
-**Live demo:** _add your GitHub Pages link here after you publish_
+**Live demo:** https://lorentz-wq.github.io/handshake-streaks/
 
 ## The problem
 Applying to internships is lonely, and it's easy to put off. Students open Handshake when they're already motivated and forget about it otherwise. The tracker records what you did, but it gives you no reason to keep going.
